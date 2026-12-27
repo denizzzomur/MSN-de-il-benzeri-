@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows Live Messenger 2009</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+  body {
+    font-family: "Segoe UI", Tahoma, Verdana, sans-serif;
+    font-size: 12px;
+    background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    color: #1e2a38;
+  }
+  .msn-window {
+    width: 100%;
+    max-width: 840px;
+    height: 100%;
+    max-height: 640px;
+    background: #eef5fb;
+    border: 1px solid #4a7ebb;
+    border-radius: 8px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  /* Aero Top Bar */
+  .title-bar {
+    background: linear-gradient(180deg, #b8daf5 0%, #83bce8 48%, #63a6dc 52%, #8cc2ed 100%);
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #4d88c4;
+    color: #0b2c4d;
+    font-weight: bold;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .msn-orb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #9be854, #3b9c14);
+    border: 1px solid #246b08;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    display: inline-block;
+  }
+  .title-actions span {
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid #5c96cc;
+    font-size: 11px;
+  }
+  .title-actions span:hover {
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Login Screen */
+  #login-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #d8ecfa 0%, #f5fafe 45%, #ffffff 100%);
+    padding: 20px;
+    gap: 14px;
+  }
+  .avatar-frame {
+    width: 96px;
+    height: 96px;
+    padding: 4px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #8ce352 0%, #3ca618 100%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    background: #e1f0fc;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+  }
+  .login-title {
+    font-size: 20px;
+    color: #16487a;
+    font-weight: normal;
+  }
+  .login-title b {
+    font-weight: 700;
+  }
+  .login-box {
+    width: 100%;
+    max-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msn-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #7f9db9;
+    border-radius: 3px;
+    font-size: 13px;
+    outline: none;
+    background: #fff;
+  }
+  .msn-input:focus {
+    border-color: #3c8ed9;
+    box-shadow: 0 0 4px rgba(60, 142, 217, 0.5);
+  }
+  .msn-btn {
+    padding: 7px 16px;
+    border: 1px solid #4c82b8;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #f4f9fe 0%, #cde3f7 50%, #b5d5f2 51%, #d6e9fa 100%);
+    color: #0f3861;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  }
+  .msn-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffffff 0%, #dcecfb 50%, #c6e0f7 51%, #e4f1fc 100%);
+    border-color: #2f6da8;
+  }
+  .msn-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  #error-msg {
+    color: #c92a2a;
+    font-size: 12px;
+    min-height: 16px;
+    text-align: center;
+  }
+
+  /* Main App Layout */
+  #main-screen {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* Left Sidebar (Contacts & Profile) */
+  .sidebar {
+    width: 250px;
+    background: linear-gradient(180deg, #cbe4f8 0%, #eef6fc 28%, #ffffff 100%);
+    border-right: 1px solid #9ec2e6;
+    display: flex;
+    flex-direction: column;
+  }
+  .user-header {
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid #b8d4ee;
+    background: linear-gradient(180deg, #bfe0f7 0%, #dff0fc 100%);
+  }
+  .mini-avatar {
+    width: 52px;
+    height: 52px;
+    padding: 3px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #8ce352, #3ca618);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .mini-avatar.busy { background: linear-gradient(180deg, #ff7b7b, #c92222); }
+  .mini-avatar.away { background: linear-gradient(180deg, #ffe066, #e69d00); }
+  .mini-avatar-inner {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+  .user-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .user-name-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #my-name {
+    font-weight: bold;
+    font-size: 13px;
+    color: #0d3259;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #status-select {
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    color: #2b5b8c;
+    cursor: pointer;
+    outline: none;
+  }
+  #personal-msg {
+    width: 100%;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.5);
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-size: 11px;
+    color: #4a6885;
+    font-style: italic;
+    outline: none;
+  }
+  #personal-msg:focus, #personal-msg:hover {
+    border-color: #8ab8e6;
+    background: #fff;
+    font-style: normal;
+  }
+
+  /* Room Selector Bar */
+  .room-bar {
+    padding: 6px 8px;
+    background: #e4f1fb;
+    border-bottom: 1px solid #c5dff5;
+    display: flex;
+    gap: 4px;
+  }
+  #room-select {
+    flex: 1;
+    padding: 4px;
+    border: 1px solid #8ab8e6;
+    border-radius: 3px;
+    font-size: 11px;
+    background: #fff;
+  }
+  .small-btn {
+    padding: 3px 7px;
+    font-size: 11px;
+    border: 1px solid #7aa7d6;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #fff, #d4e8fa);
+    cursor: pointer;
+    color: #133c66;
+  }
+  .small-btn:hover {
+    background: #fff;
+  }
+
+  /* Contact List */
+  .contact-section-title {
+    padding: 6px 10px 4px;
+    font-weight: bold;
+    color: #1a4b7c;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #contact-list {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    padding: 2px 6px;
+  }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+  .contact-item:hover {
+    background: linear-gradient(180deg, #eef7fe, #d9ecfc);
+    border-color: #a8cffa;
+  }
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.25);
+  }
+  .dot-online { background: radial-gradient(circle at 30% 30%, #9ef048, #379911); }
+  .dot-busy { background: radial-gradient(circle at 30% 30%, #ff8787, #c92a2a); }
+  .dot-away { background: radial-gradient(circle at 30% 30%, #ffe066, #e69d00); }
+  .contact-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .contact-name {
+    font-size: 12px;
+    color: #182b40;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .contact-psm {
+    font-size: 11px;
+    color: #6c8299;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Chat Area */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #f4f9fe;
+    min-width: 0;
+  }
+  .chat-header {
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #e6f2fc 0%, #d2e7fa 100%);
+    border-bottom: 1px solid #a9cbe8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chat-room-title {
+    font-weight: bold;
+    color: #133c66;
+    font-size: 13px;
+  }
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #b5d2ed;
+    user-select: text;
+  }
+  .msg-row {
+    margin-bottom: 8px;
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+  .msg-sender {
+    font-size: 11px;
+    color: #5c758f;
+    margin-bottom: 1px;
+  }
+  .msg-body {
+    padding-left: 10px;
+    font-size: 13px;
+    color: #111;
+  }
+  .msg-nudge {
+    margin: 8px 0;
+    padding: 5px 10px;
+    background: #fff6e5;
+    border-top: 1px solid #f0cfa0;
+    border-bottom: 1px solid #f0cfa0;
+    color: #b55900;
+    font-weight: bold;
+    font-size: 12px;
+  }
+  #typing-indicator {
+    height: 20px;
+    padding: 2px 12px;
+    font-size: 11px;
+    color: #5c758f;
+    background: #f4f9fe;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Formatting & Emoticon Toolbar */
+  .chat-toolbar {
+    padding: 4px 10px;
+    background: linear-gradient(180deg, #e8f3fc 0%, #d5e8f9 100%);
+    border-top: 1px solid #fff;
+    border-bottom: 1px solid #b5d2ed;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tool-btn {
+    padding: 3px 7px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: #164473;
+  }
+  .tool-btn:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: #8cb8e6;
+  }
+  .tool-sep {
+    width: 1px;
+    height: 16px;
+    background: #b0cde8;
+    margin: 0 3px;
+  }
+
+  /* Message Input Form */
+  #chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #eef6fc;
+  }
+  #msg-input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #8ab8e6;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    background: #fff;
+  }
+  #msg-input:focus {
+    border-color: #3c8ed9;
+  }
+  #send-btn {
+    padding: 0 18px;
+    font-weight: bold;
+  }
+
+  /* Nudge Shake Animation */
+  .nudge-shake {
+    animation: msnShake 0.07s linear 12;
+  }
+  @keyframes msnShake {
+    0% { transform: translate(-10px, 5px); }
+    25% { transform: translate(9px, -7px); }
+    50% { transform: translate(-8px, -4px); }
+    75% { transform: translate(10px, 6px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 640px) {
+    #main-screen { flex-direction: column; }
+    .sidebar { width: 100%; max-height: 38%; border-right: none; border-bottom: 1px solid #9ec2e6; }
+  }
+</style>
+</head>
+<body>
+
+<div class="msn-window" id="win">
+  <div class="title-bar">
+    <div class="title-left">
+      <span class="msn-orb"></span>
+      <span>Windows Live Messenger</span>
+    </div>
+    <div class="title-actions">
+      <span id="logout-btn" hidden>Oturumu Kapat</span>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="avatar-frame">
+      <div class="avatar-inner" id="login-avatar">🧑</div>
+    </div>
+    <div class="login-title">Windows Live <b>Messenger</b></div>
+    <div class="login-box">
+      <input class="msn-input" id="username-input" maxlength="24" placeholder="Görünen adın (örn. Ahmet)">
+      <div style="display:flex;gap:6px;align-items:center;justify-content:center;">
+        <span style="font-size:11px;color:#4a6885;">Avatar:</span>
+        <button type="button" class="small-btn av-pick">🧑</button>
+        <button type="button" class="small-btn av-pick">👩</button>
+        <button type="button" class="small-btn av-pick">😎</button>
+        <button type="button" class="small-btn av-pick">🐱</button>
+        <button type="button" class="small-btn av-pick">⚽</button>
+      </div>
+      <button class="msn-btn" id="login-btn">Oturum Aç</button>
+      <div id="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- MAIN MESSENGER SCREEN -->
+  <div id="main-screen" hidden>
+    <aside class="sidebar">
+      <div class="user-header">
+        <div class="mini-avatar" id="my-avatar-box">
+          <div class="mini-avatar-inner" id="my-avatar">🧑</div>
+        </div>
+        <div class="user-details">
+          <div class="user-name-row">
+            <span id="my-name">Kullanıcı</span>
+            <select id="status-select">
+              <option value="online">(Çevrimiçi)</option>
+              <option value="busy">(Meşgul)</option>
+              <option value="away">(Dışarıda)</option>
+            </select>
+          </div>
+          <input id="personal-msg" maxlength="60" placeholder="<Kişisel ileti yazın>">
+        </div>
+      </div>
+
+      <div class="room-bar">
+        <select id="room-select">
+          <option value="genel">💬 Oda: Genel Sohbet</option>
+          <option value="nostalji">📼 Oda: 2000'ler Nostalji</option>
+          <option value="oyun">🎮 Oda: Oyun & Muhabbet</option>
+        </select>
+        <button class="small-btn" id="new-room-btn" title="Yeni Oda Aç">+ Oda</button>
+      </div>
+
+      <div class="contact-section-title">
+        <span>▾ Çevrimiçi Kişiler (<span id="online-count">0</span>)</span>
+      </div>
+      <ul id="contact-list"></ul>
+    </aside>
+
+    <section class="chat-area">
+      <div class="chat-header">
+        <div class="chat-room-title" id="current-room-title">Genel Sohbet</div>
+        <button class="small-btn" id="sound-btn" title="Sesleri Aç/Kapat">🔊 Ses Açık</button>
+      </div>
+
+      <div id="messages"></div>
+      <div id="typing-indicator"></div>
+
+      <div class="chat-toolbar">
+        <button type="button" class="tool-btn" id="nudge-btn" title="Titreşim Gönder">📳 Titreşim</button>
+        <div class="tool-sep"></div>
+        <button type="button" class="tool-btn emo">😊</button>
+        <button type="button" class="tool-btn emo">😂</button>
+        <button type="button" class="tool-btn emo">😉</button>
+        <button type="button" class="tool-btn emo">😍</button>
+        <button type="button" class="tool-btn emo">😭</button>
+        <button type="button" class="tool-btn emo">😡</button>
+        <button type="button" class="tool-btn emo">👍</button>
+        <button type="button" class="tool-btn emo">❤️</button>
+      </div>
+
+      <form id="chat-form">
+        <input id="msg-input" maxlength="500" placeholder="Bir mesaj yazın..." autocomplete="off">
+        <button type="submit" class="msn-btn" id="send-btn">Gönder</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- Offline / Standalone Lightweight MQTT-over-WebSocket Client -->
+<script>
+/* Minimal Embedded MQTT v3.1.1 over WebSocket Client (Zero External Dependencies) */
+class MiniMQTT {
+  constructor(url) {
+    this.url = url;
+    this.ws = null;
+    this.connected = false;
+    this.packetId = 1;
+    this.handlers = {};
+    this.buffer = new Uint8Array(0);
+  }
+  on(event, fn) {
+    (this.handlers[event] ||= []).push(fn);
+  }
+  emit(event, ...args) {
+    (this.handlers[event] || []).forEach(fn => fn(...args));
+  }
+  encodeStr(str) {
+    const bytes = new TextEncoder().encode(str);
+    const out = new Uint8Array(2 + bytes.length);
+    out[0] = (bytes.length >> 8) & 0xff;
+    out[1] = bytes.length & 0xff;
+    out.set(bytes, 2);
+    return out;
+  }
+  encodeLen(len) {
+    const out = [];
+    do {
+      let digit = len % 128;
+      len = Math.floor(len / 128);
+      if (len > 0) digit |= 0x80;
+      out.push(digit);
+    } while (len > 0);
+    return new Uint8Array(out);
+  }
+  concat(...arrays) {
+    const total = arrays.reduce((a, b) => a + b.length, 0);
+    const res = new Uint8Array(total);
+    let offset = 0;
+    for (const arr of arrays) {
+      res.set(arr, offset);
+      offset += arr.length;
+    }
+    return res;
+  }
+  connect(clientId, will) {
+    this.ws = new WebSocket(this.url, ["mqtt"]);
+    this.ws.binaryType = "arraybuffer";
+    this.ws.onopen = () => {
+      const proto = this.encodeStr("MQTT");
+      const level = new Uint8Array([4]);
+      let flags = 0x02; // Clean session
+      if (will) flags |= 0x04;
+      const keepAlive = new Uint8Array([0, 30]);
+      const cid = this.encodeStr(clientId);
+      const parts = [proto, level, new Uint8Array([flags]), keepAlive, cid];
+      if (will) {
+        parts.push(this.encodeStr(will.topic), this.encodeStr(will.payload));
+      }
+      const payload = this.concat(...parts);
+      const packet = this.concat(new Uint8Array([0x10]), this.encodeLen(payload.length), payload);
+      this.ws.send(packet);
+      this.pingTimer = setInterval(() => {
+        if (this.connected && this.ws.readyState === 1) {
+          this.ws.send(new Uint8Array([0xc0, 0x00]));
+        }
+      }, 20000);
+    };
+    this.ws.onmessage = (e) => {
+      const chunk = new Uint8Array(e.data);
+      this.buffer = this.concat(this.buffer, chunk);
+      this.parsePackets();
+    };
+    this.ws.onerror = () => this.emit("error", new Error("Sunucu bağlantı hatası"));
+    this.ws.onclose = () => {
+      this.connected = false;
+      clearInterval(this.pingTimer);
+      this.emit("close");
+    };
+  }
+  parsePackets() {
+    while (this.buffer.length >= 2) {
+      const type = this.buffer[0] >> 4;
+      let multiplier = 1, value = 0, idx = 1, digit = 0;
+      do {
+        if (idx >= this.buffer.length) return;
+        digit = this.buffer[idx++];
+        value += (digit & 127) * multiplier;
+        multiplier *= 128;
+      } while ((digit & 128) !== 0);
+      if (this.buffer.length < idx + value) return;
+      const body = this.buffer.slice(idx, idx + value);
+      this.buffer = this.buffer.slice(idx + value);
+      if (type === 2) { // CONNACK
+        if (body[1] === 0) {
+          this.connected = true;
+          this.emit("connect");
+        } else {
+          this.emit("error", new Error("Bağlantı reddedildi: " + body[1]));
+        }
+      } else if (type === 3) { // PUBLISH
+        const qos = (this.buffer[0] >> 1) & 0x03;
+        const tLen = (body[0] << 8) | body[1];
+        const topic = new TextDecoder().decode(body.slice(2, 2 + tLen));
+        let pos = 2 + tLen;
+        if (qos > 0) pos += 2;
+        const msg = new TextDecoder().decode(body.slice(pos));
+        this.emit("message", topic, msg);
+      }
+    }
+  }
+  subscribe(topic) {
+    if (!this.connected) return;
+    const pid = this.packetId++;
+    const pidBytes = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
+    const payload = this.concat(pidBytes, this.encodeStr(topic), new Uint8Array([0]));
+    const packet = this.concat(new Uint8Array([0x82]), this.encodeLen(payload.length), payload);
+    this.ws.send(packet);
+  }
+  unsubscribe(topic) {
+    if (!this.connected) return;
+    const pid = this.packetId++;
+    const pidBytes = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
+    const payload = this.concat(pidBytes, this.encodeStr(topic));
+    const packet = this.concat(new Uint8Array([0xa2]), this.encodeLen(payload.length), payload);
+    this.ws.send(packet);
+  }
+  publish(topic, message, retain = false) {
+    if (!this.connected) return;
+    const header = 0x30 | (retain ? 0x01 : 0x00);
+    const tBytes = this.encodeStr(topic);
+    const mBytes = new TextEncoder().encode(message);
+    const payload = this.concat(tBytes, mBytes);
+    const packet = this.concat(new Uint8Array([header]), this.encodeLen(payload.length), payload);
+    this.ws.send(packet);
+  }
+  end() {
+    if (this.ws && this.ws.readyState === 1) {
+      this.ws.send(new Uint8Array([0xe0, 0x00]));
+      this.ws.close();
+    }
+  }
+}
+
+/* Application Logic */
+const $ = id => document.getElementById(id);
+const ROOT = "wlm-2009-tr-9x8v2";
+const myId = "u_" + Math.random().toString(36).slice(2, 10);
+let myName = "";
+let myAvatar = "🧑";
+let currentRoom = "genel";
+let client = null;
+let contacts = new Map();
+let soundEnabled = true;
+let audioCtx = null;
+let lastNudge = 0;
+let lastTyping = 0;
+let typingTimeout = null;
+
+/* Classic MSN Synthesized Sound Effects (Web Audio API) */
+function playMsnSound(type) {
+  if (!soundEnabled) return;
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    if (type === "msg") {
+      // Classic 3-note MSN message pop
+      [587.33, 880, 1174.66].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.055);
+        gain.gain.setValueAtTime(0.08, now + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.14);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.15);
+      });
+    } else if (type === "nudge") {
+      // Classic MSN buzz sound
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.linearRampToValueAtTime(65, now + 0.6);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.66);
+    } else if (type === "online") {
+      // Classic MSN sign-in chime
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.07, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.26);
+      });
+    }
+  } catch (e) {}
+}
+
+function triggerNudge() {
+  const win = $("win");
+  win.classList.remove("nudge-shake");
+  void win.offsetWidth;
+  win.classList.add("nudge-shake");
+  playMsnSound("nudge");
+  if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
+}
+
+function publishData(subtopic, data, retain = false) {
+  if (!client || !client.connected) return;
+  client.publish(`${ROOT}/${subtopic}`, JSON.stringify(data), retain);
+}
+
+function announcePresence(typing = false) {
+  publishData(`room/${currentRoom}/user`, {
+    id: myId,
+    name: myName,
+    avatar: myAvatar,
+    status: $("status-select").value,
+    psm: $("personal-msg").value.trim(),
+    typing
+  });
+}
+
+function announceLeave() {
+  publishData(`room/${currentRoom}/user`, { id: myId, left: true });
+}
+
+function appendMessage(data) {
+  const box = $("messages");
+  const timeStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+
+  if (data.type === "nudge") {
+    const div = document.createElement("div");
+    div.className = "msg-nudge";
+    div.textContent = `📳 ${data.name} az önce bir titreşim gönderdi! (${timeStr})`;
+    box.appendChild(div);
+  } else {
+    const row = document.createElement("div");
+    row.className = "msg-row";
+    const sender = document.createElement("div");
+    sender.className = "msg-sender";
+    sender.textContent = `${data.name} (${timeStr}) diyor ki:`;
+    const body = document.createElement("div");
+    body.className = "msg-body";
+    body.textContent = data.text;
+    row.append(sender, body);
+    box.appendChild(row);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderContacts() {
+  const now = Date.now();
+  for (const [id, u] of contacts) {
+    if (now - u.lastSeen > 45000) contacts.delete(id);
+  }
+  const list = [...contacts.values()];
+  $("online-count").textContent = list.length;
+
+  $("contact-list").replaceChildren(...list.map(u => {
+    const li = document.createElement("li");
+    li.className = "contact-item";
+
+    const dot = document.createElement("span");
+    dot.className = "status-dot " + (u.status === "busy" ? "dot-busy" : u.status === "away" ? "dot-away" : "dot-online");
+
+    const info = document.createElement("div");
+    info.className = "contact-info";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "contact-name";
+    nameEl.textContent = `${u.avatar || "🧑"} ${u.name}`;
+
+    info.appendChild(nameEl);
+    if (u.psm) {
+      const psmEl = document.createElement("div");
+      psmEl.className = "contact-psm";
+      psmEl.textContent = "- " + u.psm;
+      info.appendChild(psmEl);
+    }
+
+    li.append(dot, info);
+    return li;
+  }));
+
+  const typers = list.filter(u => u.typing && u.id !== myId).map(u => u.name);
+  $("typing-indicator").textContent = typers.length ? `✍️ ${typers.join(", ")} ileti yazıyor...` : "";
+}
+
+function switchRoom(newRoom) {
+  if (currentRoom !== newRoom) {
+    announceLeave();
+    client.unsubscribe(`${ROOT}/room/${currentRoom}/+`);
+  }
+  currentRoom = newRoom;
+  contacts.clear();
+  $("messages").replaceChildren();
+  renderContacts();
+
+  const sel = $("room-select");
+  const label = sel.options[sel.selectedIndex]?.text || newRoom;
+  $("current-room-title").textContent = label.replace(/^.*Oda:\s*/, "");
+
+  client.subscribe(`${ROOT}/room/${currentRoom}/+`);
+  setTimeout(() => {
+    announcePresence();
+    publishData(`room/${currentRoom}/who`, { id: myId });
+  }, 150);
+}
+
+function addRoomOption(id, name) {
+  if ([...$("room-select").options].some(o => o.value === id)) return;
+  $("room-select").add(new Option("🌐 Oda: " + name, id));
+}
+
+function handleIncoming(topic, raw) {
+  let msg;
+  try { msg = JSON.parse(raw); } catch { return; }
+  if (!msg) return;
+
+  const parts = topic.split("/");
+  if (parts[1] === "rooms") {
+    addRoomOption(parts[2], String(msg.name || parts[2]).slice(0, 28));
+    return;
+  }
+  if (parts[2] !== currentRoom) return;
+
+  const channel = parts[3];
+  if (channel === "who") {
+    if (msg.id !== myId) announcePresence();
+    return;
+  }
+  if (channel === "user") {
+    if (msg.left) {
+      contacts.delete(msg.id);
+    } else {
+      const isNew = !contacts.has(msg.id) && msg.id !== myId;
+      contacts.set(msg.id, {
+        id: msg.id,
+        name: String(msg.name || "Misafir").slice(0, 24),
+        avatar: String(msg.avatar || "🧑").slice(0, 4),
+        status: msg.status || "online",
+        psm: String(msg.psm || "").slice(0, 60),
+        typing: !!msg.typing,
+        lastSeen: Date.now()
+      });
+      if (isNew) playMsnSound("online");
+    }
+    renderContacts();
+    return;
+  }
+  if (channel === "msg") {
+    const clean = {
+      type: msg.type,
+      name: String(msg.name || "Misafir").slice(0, 24),
+      text: String(msg.text || "").slice(0, 500)
+    };
+    appendMessage(clean);
+    if (clean.type === "nudge") {
+      triggerNudge();
+    } else if (msg.id !== myId) {
+      playMsnSound("msg");
+    }
+  }
+}
+
+/* UI Event Listeners */
+document.querySelectorAll(".av-pick").forEach(btn => {
+  btn.onclick = () => {
+    myAvatar = btn.textContent;
+    $("login-avatar").textContent = myAvatar;
+    $("my-avatar").textContent = myAvatar;
+  };
+});
+
+$("login-btn").onclick = () => {
+  myName = $("username-input").value.trim();
+  if (!myName) {
+    $("error-msg").textContent = "Lütfen görünen adınızı yazın.";
+    return;
+  }
+  $("login-btn").disabled = true;
+  $("error-msg").textContent = "Windows Live Messenger'a bağlanılıyor...";
+
+  client = new MiniMQTT("wss://broker.emqx.io:8084/mqtt");
+  client.on("message", handleIncoming);
+  client.on("connect", () => {
+    $("error-msg").textContent = "";
+    $("login-screen").hidden = true;
+    $("main-screen").hidden = false;
+    $("logout-btn").hidden = false;
+    $("my-name").textContent = myName;
+    playMsnSound("online");
+    client.subscribe(`${ROOT}/rooms/+`);
+    switchRoom(currentRoom);
+  });
+  client.on("error", err => {
+    $("error-msg").textContent = err.message;
+    $("login-btn").disabled = false;
+  });
+  client.on("close", () => {
+    if (!$("login-screen").hidden) {
+      $("error-msg").textContent = "Bağlantı kesildi. Tekrar deneyin.";
+      $("login-btn").disabled = false;
+    }
+  });
+
+  client.connect(myId, {
+    topic: `${ROOT}/room/genel/user`,
+    payload: JSON.stringify({ id: myId, left: true })
+  });
+
+  setInterval(() => {
+    if (client && client.connected) announcePresence();
+    renderContacts();
+  }, 15000);
+};
+
+$("username-input").onkeydown = e => {
+  if (e.key === "Enter" && !$("login-btn").disabled) $("login-btn").click();
+};
+
+$("logout-btn").onclick = () => {
+  announceLeave();
+  setTimeout(() => {
+    client?.end();
+    location.reload();
+  }, 100);
+};
+
+window.addEventListener("pagehide", () => {
+  if (client && client.connected) announceLeave();
+});
+
+$("status-select").onchange = () => {
+  const st = $("status-select").value;
+  const box = $("my-avatar-box");
+  box.className = "mini-avatar" + (st === "busy" ? " busy" : st === "away" ? " away" : "");
+  announcePresence();
+};
+
+$("personal-msg").onchange = () => announcePresence();
+$("room-select").onchange = e => switchRoom(e.target.value);
+
+$("new-room-btn").onclick = () => {
+  const name = prompt("Yeni sohbet odasının adı:")?.trim().slice(0, 28);
+  if (!name) return;
+  const id = "oda_" + Math.random().toString(36).slice(2, 8);
+  publishData(`rooms/${id}`, { name }, true);
+  addRoomOption(id, name);
+  $("room-select").value = id;
+  switchRoom(id);
+};
+
+$("sound-btn").onclick = () => {
+  soundEnabled = !soundEnabled;
+  $("sound-btn").textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Ses Kapalı";
+};
+
+document.querySelectorAll(".emo").forEach(btn => {
+  btn.onclick = () => {
+    $("msg-input").value += btn.textContent;
+    $("msg-input").focus();
+  };
+});
+
+$("nudge-btn").onclick = () => {
+  if (Date.now() - lastNudge < 7000) return;
+  lastNudge = Date.now();
+  publishData(`room/${currentRoom}/msg`, { id: myId, name: myName, type: "nudge" });
+};
+
+$("msg-input").oninput = () => {
+  if (Date.now() - lastTyping < 2000) return;
+  lastTyping = Date.now();
+  announcePresence(true);
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => announcePresence(false), 2500);
+};
+
+$("chat-form").onsubmit = e => {
+  e.preventDefault();
+  const text = $("msg-input").value.trim();
+  if (!text) return;
+  $("msg-input").value = "";
+  clearTimeout(typingTimeout);
+  announcePresence(false);
+  publishData(`room/${currentRoom}/msg`, { id: myId, name: myName, type: "text", text });
+};
+</script>
+</body>
+</html>
